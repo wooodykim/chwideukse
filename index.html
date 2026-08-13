@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>취득세 계산기 | 주택 매매 취득세·지방교육세·농어촌특별세</title>
+<meta name="description" content="주택 매매(유상취득) 취득세 계산기. 취득가액·보유 주택 수·전용면적을 넣으면 취득세, 지방교육세, 농어촌특별세와 생애최초 감면까지 자동 계산합니다." />
+<style>
+  body{margin:0;background:#f4f6fa}
+</style>
+</head>
+<body>
+<div id="cwk">
+  <div class="card">
+    <h1><span class="ico">🧾</span>취득세 계산기</h1>
+    <p class="lead">주택 매매(유상취득) 시 취득세·지방교육세·농어촌특별세를 한 번에 계산합니다.</p>
+
+    <div class="field">
+      <span class="label">취득가액 (실거래가)</span>
+      <div class="inp-row">
+        <input type="text" id="cwk_amt" inputmode="numeric" placeholder="0" />
+        <span class="unit">원</span>
+      </div>
+      <div class="hint" id="cwk_amtHint"></div>
+    </div>
+
+    <div class="field">
+      <span class="label">전용면적</span>
+      <div class="seg" id="cwk_area">
+        <button data-v="small" class="on">85㎡ 이하<small>(농특세 비과세)</small></button>
+        <button data-v="big">85㎡ 초과<small>(농특세 과세)</small></button>
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="label">취득 후 보유 주택 수</span>
+      <div class="seg" id="cwk_count">
+        <button data-v="1" class="on">1주택</button>
+        <button data-v="2">2주택</button>
+        <button data-v="3">3주택</button>
+        <button data-v="4">4주택↑·법인</button>
+      </div>
+    </div>
+
+    <label class="chk" id="cwk_adjWrap"><input type="checkbox" id="cwk_adj" />조정대상지역 주택 (다주택 중과 적용)</label>
+    <label class="chk" id="cwk_firstWrap"><input type="checkbox" id="cwk_first" />생애최초 주택 구입 감면 (취득세 최대 200만원)</label>
+
+    <div class="result">
+      <div class="rlabel">예상 납부세액 합계</div>
+      <div class="rval" id="cwk_out">0원</div>
+      <div class="rsub" id="cwk_outSub"></div>
+      <span class="badge base" id="cwk_badge">기본세율 구간</span>
+    </div>
+
+    <div class="break">
+      <div class="brow"><span>취득가액</span><b id="cwk_bAmt">0원</b></div>
+      <div class="brow"><span>취득세 <span id="cwk_bTaxRate">(1%)</span></span><b id="cwk_bTax">0원</b></div>
+      <div class="brow minus" id="cwk_bFirstRow" style="display:none"><span>생애최초 감면</span><b id="cwk_bFirst">0원</b></div>
+      <div class="brow"><span>지방교육세 <span id="cwk_bEduRate">(0.1%)</span></span><b id="cwk_bEdu">0원</b></div>
+      <div class="brow"><span>농어촌특별세 <span id="cwk_bNongRate">(비과세)</span></span><b id="cwk_bNong">0원</b></div>
+      <div class="brow total"><span>합계</span><b id="cwk_bTotal">0원</b></div>
+    </div>
+
+    <p class="note">
+      <b>※ 주택 유상취득(매매) 기준 참고용 계산기입니다. 실제 세액은 지자체·개별 조건에 따라 달라집니다.</b><br>
+      · 6억 이하 1%, 6~9억 구간은 (가액×2/3억−3)% 슬라이딩, 9억 초과 3%(1주택 기준).<br>
+      · 다주택 중과: 조정 2주택·비조정 3주택 8%, 조정 3주택·4주택↑·법인 12%. 1주택은 조정 여부와 무관하게 기본세율.<br>
+      · 지방교육세는 취득세율의 1/2×20%(기본구간), 중과 시 0.4%. 농특세는 85㎡ 초과 시 기본 0.2%·8% 중과 0.6%·12% 중과 1.0%.<br>
+      · 생애최초 감면은 12억 이하 주택 등 요건 충족 시 취득세 최대 200만원 감면(소득·실거주 요건 등 별도).<br>
+      · 증여·상속·신축(원시취득)·일시적 2주택·감면 특례는 세율이 달라 본 계산기 범위 밖입니다.
+    </p>
+  </div>
+</div>
+
+<style>
+  #cwk{
+    --bg:#f4f6fa; --card:#fff; --ink:#1a2233; --sub:#5b6577;
+    --line:#e3e8f0; --brand:#1f6feb; --brand-d:#1657c0;
+    --accent:#0f9d58; --warn:#b26a00; --soft:#eef3fb;
+    max-width:540px; margin:16px auto; padding:0 4px;
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo",sans-serif;
+    color:var(--ink); line-height:1.5; -webkit-text-size-adjust:100%;
+  }
+  #cwk *{box-sizing:border-box;margin:0;padding:0}
+  #cwk .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 1px 3px rgba(20,30,60,.05)}
+  #cwk .card+.card{margin-top:16px}
+  #cwk h1{font-size:20px;font-weight:800;letter-spacing:-.4px;display:flex;align-items:center;gap:8px}
+  #cwk h1 .ico{font-size:22px}
+  #cwk .lead{font-size:13px;color:var(--sub);margin-top:6px}
+  #cwk .field{margin-top:18px}
+  #cwk .label{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:8px;display:block}
+  #cwk .seg{display:flex;gap:6px;flex-wrap:wrap}
+  #cwk .seg button{
+    flex:1;min-width:64px;padding:10px 8px;font-size:14px;font-weight:700;cursor:pointer;
+    background:var(--soft);color:var(--sub);border:1.5px solid var(--line);border-radius:10px;transition:.12s;
+  }
+  #cwk .seg button small{display:block;font-size:10px;font-weight:600;opacity:.8;margin-top:2px}
+  #cwk .seg button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+  #cwk .inp-row{position:relative}
+  #cwk input[type=text]{
+    width:100%;padding:13px 44px 13px 14px;font-size:16px;font-weight:700;color:var(--ink);
+    border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;text-align:right;
+  }
+  #cwk input[type=text]:focus{border-color:var(--brand)}
+  #cwk .unit{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--sub);font-weight:700;pointer-events:none}
+  #cwk .hint{font-size:12px;color:var(--brand);margin-top:6px;text-align:right;font-weight:700;min-height:16px}
+  #cwk .chk{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:14px;color:var(--ink);cursor:pointer;user-select:none}
+  #cwk .chk input{width:18px;height:18px;accent-color:var(--brand)}
+  #cwk .chk.dis{opacity:.45;cursor:not-allowed}
+  #cwk .result{margin-top:20px;background:linear-gradient(135deg,#1f6feb 0%,#1657c0 100%);border-radius:14px;padding:18px 20px;color:#fff}
+  #cwk .result .rlabel{font-size:13px;opacity:.9}
+  #cwk .result .rval{font-size:30px;font-weight:900;letter-spacing:-1px;margin-top:2px}
+  #cwk .result .rsub{font-size:12px;opacity:.92;margin-top:4px}
+  #cwk .badge{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-top:8px}
+  #cwk .badge.heavy{background:#fde7e7;color:#c0392b}
+  #cwk .badge.base{background:#e6f4ec;color:#0c7d46}
+  #cwk .break{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  #cwk .brow{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;color:var(--sub)}
+  #cwk .brow b{color:var(--ink);font-weight:700}
+  #cwk .brow.total{border-top:1px dashed var(--line);margin-top:4px;padding-top:9px;font-size:14px}
+  #cwk .brow.total b{color:var(--brand)}
+  #cwk .brow.minus b{color:var(--accent)}
+  #cwk .note{font-size:11.5px;color:var(--sub);margin-top:16px;line-height:1.6;background:var(--soft);padding:12px 14px;border-radius:10px}
+  #cwk .note b{color:var(--warn)}
+  #cwk .article h2{font-size:17px;font-weight:800;letter-spacing:-.3px;margin:18px 0 10px}
+  #cwk .article h2:first-child{margin-top:0}
+  #cwk .article p{font-size:13.5px;color:var(--sub);line-height:1.65;margin-bottom:10px}
+  #cwk .tbl{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0 16px}
+  #cwk .tbl caption{caption-side:top;text-align:left;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+  #cwk .tbl th,#cwk .tbl td{border:1px solid var(--line);padding:7px 8px;text-align:center}
+  #cwk .tbl th{background:var(--soft);color:var(--ink);font-weight:700}
+  #cwk .tbl td:first-child{text-align:left;font-weight:600;color:var(--ink)}
+  #cwk .faq dt{font-size:13.5px;font-weight:700;color:var(--ink);margin-top:12px}
+  #cwk .faq dd{font-size:13px;color:var(--sub);line-height:1.6;margin-top:3px}
+</style>
+
+<script>
+(function(){
+  var state = { area:'small', count:'1' };
+  var $ = function(id){ return document.getElementById('cwk_'+id); };
+
+  function num(v){ return parseInt(String(v).replace(/[^0-9]/g,''),10) || 0; }
+  function fmt(n){ return n.toLocaleString('ko-KR'); }
+  function han(n){
+    if(!n) return '';
+    var eok=Math.floor(n/1e8), man=Math.floor((n%1e8)/1e4), won=n%1e4, p=[];
+    if(eok) p.push(eok+'억');
+    if(man) p.push(man.toLocaleString()+'만');
+    if(won) p.push(won.toLocaleString());
+    return p.join(' ')+'원';
+  }
+
+  function baseRate(price){
+    if(price <= 6e8) return 1;
+    if(price <= 9e8){ var r=(price/1e8)*2/3-3; return Math.round(r*10000)/10000; }
+    return 3;
+  }
+
+  function rates(price){
+    var c=state.count, adj=$('adj').checked, heavy=false, tax;
+    if(c==='1'){ tax=baseRate(price); }
+    else if(c==='2'){ if(adj){ tax=8; heavy=true; } else { tax=baseRate(price); } }
+    else if(c==='3'){ tax=adj?12:8; heavy=true; }
+    else { tax=12; heavy=true; }
+    var edu = heavy ? 0.4 : Math.round(tax*0.1*10000)/10000;
+    var nong = 0;
+    if(state.area==='big'){ nong = !heavy ? 0.2 : (tax===8?0.6:1.0); }
+    return { tax:tax, edu:edu, nong:nong, heavy:heavy };
+  }
+
+  function calc(){
+    var price = num($('amt').value);
+    var r = rates(price);
+    var tax  = Math.round(price*r.tax/100);
+    var edu  = Math.round(price*r.edu/100);
+    var nong = Math.round(price*r.nong/100);
+    var firstOn = $('first').checked && price>0 && price<=12e8;
+    var firstCut = firstOn ? Math.min(tax,2000000) : 0;
+    var total = (tax-firstCut) + edu + nong;
+
+    $('out').textContent = fmt(total)+'원';
+    $('outSub').textContent = han(total);
+
+    var badge=$('badge');
+    if(r.heavy){ badge.className='badge heavy'; badge.textContent='다주택 중과 '+r.tax+'%'; }
+    else { badge.className='badge base'; badge.textContent='기본세율 '+r.tax+'%'; }
+
+    $('bAmt').textContent = price? fmt(price)+'원 ('+han(price)+')' : '0원';
+    $('bTaxRate').textContent = '('+r.tax+'%)';
+    $('bTax').textContent = fmt(tax)+'원';
+    $('bEduRate').textContent = '('+r.edu+'%)';
+    $('bEdu').textContent = fmt(edu)+'원';
+    $('bNongRate').textContent = r.nong? '('+r.nong+'%)' : '(비과세)';
+    $('bNong').textContent = fmt(nong)+'원';
+    $('bFirstRow').style.display = firstCut? 'flex':'none';
+    $('bFirst').textContent = '−'+fmt(firstCut)+'원';
+    $('bTotal').textContent = fmt(total)+'원';
+
+    var adjDisabled = (state.count==='1' || state.count==='4');
+    $('adj').disabled = adjDisabled;
+    $('adjWrap').classList.toggle('dis', adjDisabled);
+  }
+
+  $('amt').addEventListener('input', function(){
+    var n=num($('amt').value);
+    $('amt').value = n? fmt(n):'';
+    $('amtHint').textContent = n? han(n):'';
+    calc();
+  });
+  $('adj').addEventListener('change', calc);
+  $('first').addEventListener('change', calc);
+
+  function segBind(groupId, key){
+    var g=$(groupId);
+    g.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        g.querySelectorAll('button').forEach(function(b){b.classList.remove('on');});
+        btn.classList.add('on');
+        state[key]=btn.getAttribute('data-v');
+        calc();
+      });
+    });
+  }
+  segBind('area','area');
+  segBind('count','count');
+
+  calc();
+})();
+</script>
+<!-- ▲▲▲ 여기까지 전체 복사 ▲▲▲ -->
+</body>
+</html>
